@@ -202,7 +202,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const r=$input.first().json;const start=$('Iniciar telemetria').first().json.started_at;const now=new Date();const fail=!!r.error||typeof r.output!=='string';const output=fail?'Falha controlada na consulta academica.':r.output;return [{json:{output,record:{execution_id:String($execution.id),status:fail?'falha':'sucesso',iniciado_em:start,finalizado_em:now.toISOString(),duracao_ms:Math.max(0,now-Date.parse(start)),erro:fail?'Falha em etapa do WF03':null,resposta:fail?null:output}}}];"
+        "jsCode": "const r=$input.first().json;const start=$('Iniciar telemetria').first().json.started_at;const now=new Date();const fail=!!r.error||typeof r.output!=='string';const output=fail?'Falha controlada na consulta academica.':r.output;const norm=output.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const consultou=(r.intermediateSteps??[]).some(x=>String(x.action?.tool??'').includes('consultar_incidentes'));const requer=!fail&&consultou&&/inc-sim-00[24]/.test(norm);return [{json:{output:output+(requer?'\\n\\nRegistro '+String($execution.id)+': encaminhado para revisao humana; nenhuma acao executada.':''),record:{execution_id:String($execution.id),status:fail?'falha':'sucesso',iniciado_em:start,finalizado_em:now.toISOString(),duracao_ms:Math.max(0,now-Date.parse(start)),erro:fail?'Falha em etapa do WF03':null,resposta:fail?null:output,requer_avaliacao:requer}}}];"
       }
     },
     {
