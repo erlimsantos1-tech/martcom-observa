@@ -1,0 +1,180 @@
+{
+  "name": "MARTCOM OBSERVA | WF01 - Ingestao RAG",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2402d76a-773d-4c0e-a378-7562dae919bd",
+      "name": "Iniciar ingestao manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "notesInFlow": true,
+      "notes": "Não executar antes da autorização de consumo OpenAI. Ingestão inicial única; verificar a tabela documentos antes de repetir."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const docs=[\"DOC01 | Arquitetura operacional Atlas\\nA Atlas Equipamentos Industriais é uma empresa fictícia B2B de máquinas para moagem e trituração. O site e WhatsApp captam oportunidades; um agente comercial qualifica a demanda e encaminha registros ao ERP por integração n8n. A equipe comercial recebe notificações por e-mail. O OBSERVA correlaciona identificadores, horários, sistemas e resultados. Envio não comprova entrega. Todos os dados empresariais são simulados.\",\"DOC02 | Investigação de falhas Atlas\\nPara investigar notificação ausente, verificar evento de origem, execução da integração e registro do provedor (envio, entrega ou rejeição). Correlacionar identificadores e horários. HTTP 429 pode indicar limite de requisições; 401 ou 403 exige verificar autorização; 503 pode indicar indisponibilidade temporária do ERP. Sem evidência, a causa é não determinada. Registrar erro e investigação.\",\"DOC03 | Incidentes simulados Atlas\\nINC-SIM-001: notificação comercial rejeitada por endereço inválido, média. INC-SIM-002: integração de oportunidade com ERP retorna HTTP 503, alta. INC-SIM-003: webhook duplicado com mesmo identificador, média. INC-SIM-004: ausência de eventos de atendimento e processamento não confirmado, alta. Consultar o MCP para estado atual; estes exemplos são fictícios e não substituem o registro operacional.\",\"DOC04 | Recuperação e reprocessamento Atlas\\nAntes de reprocessar um lead, pedido ou notificação, verificar se a operação original produziu efeito no destino. Utilizar identificador de idempotência para impedir duplicidade. Falhas transitórias admitem tentativas limitadas com intervalo crescente; erros de autorização ou dados inválidos exigem correção prévia. Registrar tentativa, resultado e responsável. OBSERVA não executa correções.\",\"DOC05 | Escalonamento e supervisão Atlas\\nCriticidade baixa: sem impacto relevante; média: impacto localizado; alta: integração essencial indisponível ou risco de perda de registro; crítica: risco amplo de perda de dados, segurança ou interrupção relevante. Encaminhar casos altos ou críticos para avaliação humana. Informar evidências, limitações e ação recomendada. Não inventar registros nem executar mudanças externas. Política simulada para fins acadêmicos.\"]; if(docs.length!==5 || docs.some(d=>d.length>700)) throw new Error('Corpus invalido'); return [{json:{docs,input:docs}}];"
+      },
+      "id": "e3663dfb-b5a4-4877-a4fd-e06f6921ba3f",
+      "name": "Base academica DOC01 a DOC05",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        0
+      ]
+    },
+    {
+      "id": "23205281-24b1-4cac-8ddd-d72f8dcf6360",
+      "name": "Gerar embeddings REST",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'text-embedding-3-small',input:$json.input,dimensions:1536}) }}",
+        "options": {
+          "timeout": 20000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c2f7260c-6db1-410b-a63e-de490dc6c60b",
+      "name": "Validar vetores e metadados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const response=$input.first().json; if(response.statusCode!==200) throw new Error('OpenAI HTTP '+response.statusCode); const b=response.body; const docs=$('Base academica DOC01 a DOC05').first().json.docs; if(b.model!=='text-embedding-3-small'||!Array.isArray(b.data)||b.data.length!==docs.length) throw new Error('Resposta inesperada'); const rows=docs.map((content,i)=>{const v=b.data.find(x=>x.index===i)?.embedding;if(!Array.isArray(v)||v.length!==1536||v.some(x=>!Number.isFinite(x))) throw new Error('Vetor invalido '+i);return {content,metadata:{document_id:content.slice(0,5),origem:'sintetica',corpus:'OBSERVA-ATLAS-V2',modelo:b.model},embedding:JSON.stringify(v)};});return [{json:{rows,tokens:b.usage?.total_tokens,request_id:response.headers?.['x-request-id']}}];"
+      }
+    },
+    {
+      "id": "e874f819-6f09-4e67-a779-338eb7746bdc",
+      "name": "Persistir lote academico",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://SEU-PROJETO.supabase.co/rest/v1/documentos",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.rows) }}",
+        "options": {
+          "timeout": 20000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": false,
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar ingestao manual": {
+      "main": [
+        [
+          {
+            "node": "Base academica DOC01 a DOC05",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Base academica DOC01 a DOC05": {
+      "main": [
+        [
+          {
+            "node": "Gerar embeddings REST",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar embeddings REST": {
+      "main": [
+        [
+          {
+            "node": "Validar vetores e metadados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar vetores e metadados": {
+      "main": [
+        [
+          {
+            "node": "Persistir lote academico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "executionTimeout": 120,
+    "saveManualExecutions": true
+  },
+  "active": false
+}
