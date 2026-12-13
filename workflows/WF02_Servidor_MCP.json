@@ -1,0 +1,106 @@
+{
+  "name": "MARTCOM OBSERVA | WF02 - Servidor MCP",
+  "nodes": [
+    {
+      "id": "97c72d11-af37-4aac-8874-13be6537f19f",
+      "name": "consultar_incidentes",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        16,
+        336
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "getAll",
+        "authentication": "secretKey",
+        "tableId": "incidentes",
+        "returnAll": false,
+        "limit": 20,
+        "orderBy": "data_ocorrencia.desc",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "origem",
+              "condition": "eq",
+              "keyValue": "sintetica"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f1e08726-731c-45f1-bf70-d7c9f3f87125",
+      "name": "consultar_execucoes",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        144,
+        336
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "getAll",
+        "authentication": "secretKey",
+        "tableId": "execucoes",
+        "returnAll": false,
+        "limit": 20,
+        "orderBy": "iniciado_em.desc",
+        "filterType": "none"
+      }
+    },
+    {
+      "id": "f5580c2f-655f-46b2-9504-c0a75a06ff30",
+      "name": "Servidor MCP OBSERVA",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {
+        "authentication": "n8nOAuth2",
+        "path": "martcom-observa-academico",
+        "instructions": "Somente leitura do banco academico. Incidentes sinteticos e ultimas 20 execucoes. Nao executar correcoes nem acessar producao.",
+        "requireExecuteAccess": true,
+        "includeUserInOutput": false,
+        "trustedSource": "n8n-internal"
+      },
+      "notes": "Somente OAuth interno. Nao publicar antes de validar cliente e URL MCP.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "consultar_incidentes": {
+      "ai_tool": [
+        [
+          {
+            "node": "Servidor MCP OBSERVA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_execucoes": {
+      "ai_tool": [
+        [
+          {
+            "node": "Servidor MCP OBSERVA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "executionTimeout": 120,
+    "saveManualExecutions": true
+  },
+  "active": false
+}
