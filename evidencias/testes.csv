@@ -13,3 +13,6 @@ execucao,cenario,tempo_n8n_ms,tokens_entrada,tokens_saida,tokens_embedding,resul
 138,persistencia_falha,957,0,0,0,aprovado
 140,duracao_sucesso,10316,1832,301,22,aprovado
 141,duracao_falha,1058,0,0,0,aprovado
+143,supervisao_positiva,NA,1832,300,22,aprovado
+144,supervisao_negativa,NA,731,191,14,aprovado
+145,supervisao_ERP,NA,1838,330,24,aprovado
