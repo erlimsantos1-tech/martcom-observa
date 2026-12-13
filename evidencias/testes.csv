@@ -1,0 +1,15 @@
+execucao,cenario,tempo_n8n_ms,tokens_entrada,tokens_saida,tokens_embedding,resultado
+118,incidentes,10519,1456,154,10,aprovado
+120,idempotencia,5005,535,156,9,aprovado
+121,falhas,9063,2434,270,27,aprovado
+124,HTTP503,9192,2438,398,14,aprovado
+127,fora_escopo,2924,272,36,11,aprovado
+129,Atlas_incidentes,8621,1832,268,22,aprovado
+131,Atlas_ERP,7897,1838,283,24,aprovado
+132,Atlas_email,8388,1838,267,21,aprovado
+133,Atlas_idempotencia,3929,731,180,14,aprovado
+134,Atlas_faturamento,2744,730,60,12,aprovado
+137,persistencia_sucesso,11752,1832,289,22,aprovado
+138,persistencia_falha,957,0,0,0,aprovado
+140,duracao_sucesso,10316,1832,301,22,aprovado
+141,duracao_falha,1058,0,0,0,aprovado
