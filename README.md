@@ -23,3 +23,8 @@ Dados empresariais sintéticos, RLS, credenciais privadas, MCP somente leitura. 
 
 ## Supervisão humana homologada
 Execuções 143 e 145 encaminhadas automaticamente, 144 não encaminhada. Duas aprovações explícitas do avaliador registradas em 13/12/2026; fila vazia. Duplicidade idêntica e contraditória bloqueadas em teste transacional revertido. O agente não pode inserir avaliações. Regra específica do corpus Atlas: consulta MCP e referência a INC-SIM-002/004. Operador autorizado usa SQL Editor: `select * from public.fila_avaliacao;` e `select public.registrar_avaliacao('ID_DA_EXECUCAO', true, 'Justificativa humana');`. Use false somente para rejeição expressa. Não execute decisões fictícias. Evidências em `evidencias/supervisao.md` e `evidencias/testes.csv` (17 testes). Capturas históricas e relatório ilustrado acompanham a entrega; reproduzir em outra instância requer credenciais próprias. Vídeo e acesso Drive são itens de entrega separados.
+
+## Entrega acadêmica
+Relatório ilustrado com dez capturas reais, exemplos de entradas e saídas e indicadores: https://drive.google.com/file/d/1tJIwNmafIP0lkWUkx11aEcNfYxAqJbx8/view
+Vídeo de apresentação (3 min 55 s): https://drive.google.com/file/d/1hPvCkxosqBQl9JdmeMlAS2hI0PlaK4IX/view
+Os arquivos foram carregados no Drive; o acesso anônimo deve ser confirmado pelo aluno antes da submissão.
